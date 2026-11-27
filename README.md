@@ -1,1 +1,0 @@
-# Simulador-de-reten-o-PIS-COFINS-CSLL

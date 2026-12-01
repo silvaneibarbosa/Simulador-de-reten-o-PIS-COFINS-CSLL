@@ -12,11 +12,16 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:920px;margin:0 auto;padding:28px 18px 48px}
+main{max-width:1280px;margin:0 auto;padding:32px 28px 56px}
 h1{font:600 1.6rem/1.2 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 6px}
-p.lead{margin:0 0 24px;color:var(--muted);max-width:62ch}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:720px){.grid{grid-template-columns:1fr}}
+p.lead{margin:0 0 28px;color:var(--muted);max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;align-items:stretch}
+.grid>section{grid-column:span 6}.in{grid-column:span 7!important}.out{grid-column:span 5!important}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.grp{grid-column:1/-1;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:6px}
+.fld .hint{margin:4px 0 0}.fld .desc{margin-top:8px}
+@media (max-width:1000px){.grid>section,.in,.out{grid-column:1/-1!important}main{padding:24px 16px 48px}}
+@media (max-width:560px){.fields{grid-template-columns:1fr}}
 section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
 h2{font-size:1.05rem;margin:0 0 14px}
 label{display:block;font-weight:500;font-size:.92rem;margin:0 0 4px}
@@ -38,10 +43,10 @@ tfoot td{font-weight:600;border-bottom:0}
 .tbl tr.on td{background:var(--accent-soft)}
 .tbl td:nth-child(2){text-align:left;min-width:180px;font-size:.88rem}
 button{font:inherit;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:6px 12px;cursor:pointer;margin-top:12px}
-.full{grid-column:1/-1}
+.grid>.full{grid-column:1/-1}
 small.note{display:block;color:var(--muted);font-size:.8rem;margin-top:12px}
-.xml{border:1px dashed var(--accent);border-radius:8px;padding:12px;margin-bottom:18px}.xml input[type=file]{padding:8px}.xml.drag{background:var(--accent-soft)}
-#st{font-size:.85rem;margin-top:8px;color:var(--muted)}#st.err{color:var(--warn)}#st.ok{color:var(--accent)}
+.xml{border:1px dashed var(--accent);border-radius:8px;padding:14px 16px;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.xml label{margin:0}.xml input[type=file]{flex:1 1 280px;width:auto}.xml input[type=file]{padding:8px}.xml.drag{background:var(--accent-soft)}
+#st{font-size:.85rem;flex:1 1 100%;color:var(--muted)}#st.err{color:var(--warn)}#st.ok{color:var(--accent)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
 .ev{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px;margin-bottom:12px}.ev.opt{border-left-color:var(--muted)}.ev h3{margin:0 0 4px;font-size:1rem}.ev p{margin:4px 0;font-size:.9rem;color:var(--muted)}
 .lc{font-size:.95rem;margin-bottom:6px}.sub{font-size:.85rem;color:var(--muted);margin:12px 0 4px;font-weight:500}.cn{font-size:.88rem;margin:2px 0}
@@ -49,51 +54,54 @@ small.note{display:block;color:var(--muted);font-size:.8rem;margin-top:12px}
 </head>
 <body>
 <main>
-  <h1>Simulador de retenção PIS/COFINS/CSLL</h1>
-  <p class="lead">Informe as tags do XML da NFS-e Nacional e veja a base de cálculo e o valor retido de cada tributo.</p>
+  <h1>Simulador de retenções – NFS-e Nacional</h1>
+  <p class="lead">Carregue o XML ou informe as tags: veja PIS/COFINS/CSLL, IRRF e INSS retidos, as naturezas de rendimento (CNR) possíveis pela LC 116/2003 e os eventos da EFD-Reinf.</p>
 
   <div class="grid">
-    <section>
-      <h2>Informações do XML</h2>
+    <section class="full">
+      <h2>Importar XML da NFS-e</h2>
       <div class="xml" id="drop">
-        <label for="f">Ler arquivo XML da NFS-e</label>
+        <label for="f">Arquivo XML</label>
         <input id="f" type="file" accept=".xml,text/xml,application/xml">
         <div id="st" role="status" aria-live="polite">As tags são localizadas em qualquer nível do arquivo. Você também pode arrastar o XML até aqui.</div>
       </div>
-      <label for="v">vRetCSLL (valor total retido, R$)</label>
-      <input id="v" type="number" inputmode="decimal" step="0.01" min="0" value="500">
-      <div class="hint">Valor informado na tag do XML. Ele representa o total retido dos tributos federais.</div>
-      <label for="t">tpRetPisCofins</label>
-      <select id="t"></select>
-      <div class="hint"></div>
-      <div class="desc" id="desc"></div>
-      <div style="height:16px"></div>
-      <label for="ir">vRetIRRF (IRRF retido, R$)</label>
-      <input id="ir" type="number" inputmode="decimal" step="0.01" min="0" value="0">
-      <div class="hint"></div>
-      <label for="cp">vRetCP (contribuição previdenciária / INSS retido, R$)</label>
-      <input id="cp" type="number" inputmode="decimal" step="0.01" min="0" value="0">
-      <div class="hint"></div>
-      <label for="ct">cTribNac (ou código LC 116/2003)</label>
-      <input id="ct" type="text" value="170102" placeholder="170102 ou 17.01">
-      <div class="hint">Usa os 4 primeiros dígitos: 170102 → item 17.01.</div>
-      <label for="vs">vServ (valor do serviço, R$ – opcional)</label>
-      <input id="vs" type="number" inputmode="decimal" step="0.01" min="0" value="0">
-      <div class="hint"></div>
-      <label for="pt">Tipo do prestador</label>
-      <select id="pt"><option value="pj">Pessoa jurídica (CNPJ)</option><option value="pf">Pessoa física (CPF)</option></select>
-      <div class="hint"></div>
-      <label for="pp">Papel da sua empresa na nota</label>
-      <select id="pp"><option value="t">Tomador (fonte pagadora)</option><option value="p">Prestador</option></select>
     </section>
 
-    <section>
+    <section class="in">
+      <h2>Informações do XML</h2>
+      <div class="fields">
+        <div class="grp">PIS / COFINS / CSLL</div>
+        <div class="fld"><label for="v">vRetCSLL (total retido, R$)</label>
+          <input id="v" type="number" inputmode="decimal" step="0.01" min="0" value="500">
+          <div class="hint">Representa o total retido dos tributos federais.</div></div>
+        <div class="fld"><label for="t">tpRetPisCofins</label>
+          <select id="t"></select>
+          <div class="desc" id="desc"></div></div>
+        <div class="grp">IRRF e INSS</div>
+        <div class="fld"><label for="ir">vRetIRRF (IRRF retido, R$)</label>
+          <input id="ir" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+        <div class="fld"><label for="cp">vRetCP (INSS retido, R$)</label>
+          <input id="cp" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+        <div class="grp">Serviço e partes envolvidas</div>
+        <div class="fld"><label for="ct">cTribNac (ou código LC 116/2003)</label>
+          <input id="ct" type="text" value="170102" placeholder="170102 ou 17.01">
+          <div class="hint">Usa os 4 primeiros dígitos: 170102 → item 17.01.</div></div>
+        <div class="fld"><label for="vs">vServ (valor do serviço, R$ – opcional)</label>
+          <input id="vs" type="number" inputmode="decimal" step="0.01" min="0" value="0"></div>
+        <div class="fld"><label for="pt">Tipo do prestador</label>
+          <select id="pt"><option value="pj">Pessoa jurídica (CNPJ)</option><option value="pf">Pessoa física (CPF)</option></select></div>
+        <div class="fld"><label for="pp">Papel da sua empresa na nota</label>
+          <select id="pp"><option value="t">Tomador (fonte pagadora)</option><option value="p">Prestador</option></select></div>
+      </div>
+    </section>
+
+    <section class="out">
       <h2>Resultado</h2>
       <div id="res"></div>
     </section>
 
-    <section class="full"><h2>Natureza de rendimento (CNR) × LC 116/2003</h2><div id="cnr"></div></section>
-    <section class="full"><h2>Possíveis eventos da EFD-Reinf</h2><div id="rei"></div></section>
+    <section class="half"><h2>Natureza de rendimento (CNR) × LC 116/2003</h2><div id="cnr"></div></section>
+    <section class="half"><h2>Possíveis eventos da EFD-Reinf</h2><div id="rei"></div></section>
     <section class="full">
       <h2>Alíquotas de retenção por tpRetPisCofins</h2>
       <div class="wrap">
